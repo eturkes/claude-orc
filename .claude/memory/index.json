@@ -1,3 +1,46 @@
 {
-  "entries": []
+  "entries": [
+    {
+      "id": "2026-05-18-file-system-event-atoms-differ-by-backend",
+      "kind": "gotchas",
+      "title": "Match every `file_system` removal atom \u2014 they vary by backend",
+      "tags": [
+        "elixir",
+        "file_system",
+        "linux",
+        "macos",
+        "session_monitor",
+        "gotcha"
+      ],
+      "applies-to": [
+        "lib/claude_orc/session_monitor.ex"
+      ],
+      "importance": "high",
+      "status": "active",
+      "created": "2026-05-18",
+      "supersedes": [],
+      "file": "gotchas/2026-05-18-file-system-event-atoms-differ-by-backend.md"
+    },
+    {
+      "id": "2026-05-18-cross-platform-removal-fix",
+      "kind": "session-log",
+      "title": "Session log: 2026-05-18 \u2014 cross-platform removal-event fix",
+      "tags": [
+        "session-log",
+        "file_system",
+        "session_monitor",
+        "verification",
+        "bugfix"
+      ],
+      "applies-to": [
+        "lib/claude_orc/session_monitor.ex",
+        "test/claude_orc/"
+      ],
+      "importance": "medium",
+      "status": "active",
+      "created": "2026-05-18",
+      "supersedes": [],
+      "file": "session-log/2026-05-18-cross-platform-removal-fix.md"
+    }
+  ]
 }

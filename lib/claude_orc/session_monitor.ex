@@ -5,8 +5,14 @@ defmodule ClaudeOrc.SessionMonitor do
   to `ClaudeOrc.Aggregator`. One monitor process per project.
 
   Removal events trigger an explicit `{:state_gone, ...}` cast so the aggregator
-  can prune the session from its in-memory map.
+  can prune the session from its in-memory map. The `file_system` library uses
+  different event atoms per backend: macOS emits `:removed`/`:renamed`; Linux
+  inotify emits `:deleted`/`:moved_from`/`:moved_to`; the polling fallback
+  emits `:deleted`. `@removal_events` lists every atom that represents a file
+  leaving the watched directory.
   """
+
+  @removal_events MapSet.new([:removed, :deleted, :renamed, :moved_from])
 
   use GenServer
 
@@ -51,7 +57,7 @@ defmodule ClaudeOrc.SessionMonitor do
       not String.ends_with?(path, ".json") ->
         {:noreply, state}
 
-      :removed in events or :renamed in events ->
+      Enum.any?(events, &MapSet.member?(@removal_events, &1)) ->
         session_id = session_id_from(path)
         if session_id, do: Aggregator.session_gone(state.project.path, session_id)
         {:noreply, state}
