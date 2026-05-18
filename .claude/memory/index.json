@@ -43,6 +43,26 @@
       "file": "gotchas/2026-05-18-file-system-event-atoms-differ-by-backend.md"
     },
     {
+      "id": "2026-05-18-proc-stat-comm-field-needs-rparen-slice",
+      "kind": "gotchas",
+      "title": "Parse `/proc/<pid>/stat` by slicing after the LAST `)`, never by splitting on space",
+      "tags": [
+        "linux",
+        "proc",
+        "parsing",
+        "process_liveness",
+        "gotcha"
+      ],
+      "applies-to": [
+        "lib/claude_orc/process_liveness.ex"
+      ],
+      "importance": "high",
+      "status": "active",
+      "created": "2026-05-18",
+      "supersedes": [],
+      "file": "gotchas/2026-05-18-proc-stat-comm-field-needs-rparen-slice.md"
+    },
+    {
       "id": "2026-05-18-templates-sync",
       "kind": "conventions",
       "title": "Re-sync `templates/` after any orc baseline change",
@@ -82,6 +102,29 @@
       "created": "2026-05-18",
       "supersedes": [],
       "file": "session-log/2026-05-18-cross-platform-removal-fix.md"
+    },
+    {
+      "id": "2026-05-18-process-liveness-stale",
+      "kind": "session-log",
+      "title": "Session log: 2026-05-18 \u2014 process-liveness-based stale detection",
+      "tags": [
+        "session-log",
+        "aggregator",
+        "process_liveness",
+        "stale",
+        "snapshot"
+      ],
+      "applies-to": [
+        "lib/claude_orc/process_liveness.ex",
+        "lib/claude_orc/aggregator.ex",
+        "lib/claude_orc/state_file.ex",
+        "lib/mix/tasks/orc.status.ex"
+      ],
+      "importance": "medium",
+      "status": "active",
+      "created": "2026-05-18",
+      "supersedes": [],
+      "file": "session-log/2026-05-18-process-liveness-stale.md"
     }
   ]
 }

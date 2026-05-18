@@ -27,7 +27,9 @@ Schema (schema_version 1):
     "at": str
   } | None,
   "session_end_reason": str | None,    # populated on SessionEnd
-  "resumed_count": int          # number of SessionStart events with source != "startup"
+  "resumed_count": int,         # number of SessionStart events with source != "startup"
+  "pid": int | None,            # claude process PID (parent of the hook subprocess); Linux-only, refreshed every event
+  "process_start_time": int | None  # /proc/<pid>/stat field 22 (clock ticks since boot); pairs with pid to detect PID reuse
 }
 
 All diagnostic output goes to stderr. Stdout is left untouched because the
@@ -50,6 +52,40 @@ STARTUP_SOURCES_FRESH = frozenset({"startup"})
 
 def utcnow() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def capture_parent_identity() -> tuple[int | None, int | None]:
+    """Return (parent_pid, parent_start_time_ticks) for the claude process that spawned this hook.
+
+    The hook subprocess's parent IS the claude process. `/proc/<pid>/stat` field 22
+    (1-indexed) is `starttime` in clock ticks since boot — combined with the PID it
+    uniquely fingerprints a live process for the duration of this boot, so a later
+    `(pid, start_time)` mismatch from the dashboard is a definitive death signal
+    even after PID reuse. Returns (None, None) on non-Linux or unreadable /proc.
+    """
+    try:
+        pid = os.getppid()
+    except OSError:
+        return (None, None)
+
+    try:
+        stat_line = Path(f"/proc/{pid}/stat").read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return (pid, None)
+
+    # The `comm` field (#2) is parenthesized and may itself contain ')'; the
+    # canonical parse is to slice from the LAST ')' and split the remainder.
+    rparen = stat_line.rfind(")")
+    if rparen == -1:
+        return (pid, None)
+    fields = stat_line[rparen + 2 :].split()
+    # After comm we have fields 3..N; field 22 lives at index (22 - 3) = 19.
+    if len(fields) < 20:
+        return (pid, None)
+    try:
+        return (pid, int(fields[19]))
+    except ValueError:
+        return (pid, None)
 
 
 def resolve_project_dir() -> Path:
@@ -88,6 +124,7 @@ def write_atomic(path: Path, state: dict) -> None:
 def base_state(payload: dict, existing: dict) -> dict:
     now = utcnow()
     proj_dir = str(resolve_project_dir())
+    pid, start_time = capture_parent_identity()
     return {
         "schema_version": SCHEMA_VERSION,
         "session_id": payload.get("session_id") or existing.get("session_id", ""),
@@ -106,6 +143,8 @@ def base_state(payload: dict, existing: dict) -> dict:
         "last_notification": existing.get("last_notification"),
         "session_end_reason": existing.get("session_end_reason"),
         "resumed_count": existing.get("resumed_count", 0),
+        "pid": pid if pid is not None else existing.get("pid"),
+        "process_start_time": start_time if start_time is not None else existing.get("process_start_time"),
     }
 
 

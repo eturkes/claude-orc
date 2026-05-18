@@ -48,11 +48,14 @@ defmodule Mix.Tasks.Orc.Status do
 
   defp print_session(s) do
     Mix.shell().info(
-      "  [#{pad(s.status, 17)}] #{String.slice(s.session_id, 0, 8)}  " <>
+      "  [#{pad(status_label(s), 20)}] #{String.slice(s.session_id, 0, 8)}  " <>
         "updated=#{s.updated_at}  prompts=#{s.prompt_count}" <>
         notif_suffix(s.last_notification)
     )
   end
+
+  defp status_label(%{status: status, stale: true}), do: "#{status} (stale)"
+  defp status_label(%{status: status}), do: status
 
   defp notif_suffix(%{"type" => t}), do: "  notif=#{t}"
   defp notif_suffix(_), do: ""

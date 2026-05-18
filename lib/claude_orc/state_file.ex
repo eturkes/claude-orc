@@ -26,7 +26,9 @@ defmodule ClaudeOrc.StateFile do
           last_prompt_preview: String.t() | nil,
           last_notification: map() | nil,
           session_end_reason: String.t() | nil,
-          resumed_count: non_neg_integer()
+          resumed_count: non_neg_integer(),
+          pid: integer() | nil,
+          process_start_time: integer() | nil
         }
 
   @spec parse(Path.t()) :: {:ok, session_state()} | {:error, term()}
@@ -57,7 +59,9 @@ defmodule ClaudeOrc.StateFile do
        last_prompt_preview: raw["last_prompt_preview"],
        last_notification: raw["last_notification"],
        session_end_reason: raw["session_end_reason"],
-       resumed_count: raw["resumed_count"] || 0
+       resumed_count: raw["resumed_count"] || 0,
+       pid: raw["pid"],
+       process_start_time: raw["process_start_time"]
      }}
   end
 

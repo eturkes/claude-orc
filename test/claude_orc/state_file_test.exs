@@ -20,7 +20,9 @@ defmodule ClaudeOrc.StateFileTest do
     "last_prompt_preview" => "hello",
     "last_notification" => %{"type" => "permission_prompt", "message" => "ok?", "at" => "..."},
     "session_end_reason" => nil,
-    "resumed_count" => 0
+    "resumed_count" => 0,
+    "pid" => 1234,
+    "process_start_time" => 56_789
   }
 
   setup do
@@ -39,6 +41,18 @@ defmodule ClaudeOrc.StateFileTest do
     assert state.status == "waiting_for_user"
     assert state.prompt_count == 2
     assert state.last_notification["type"] == "permission_prompt"
+    assert state.pid == 1234
+    assert state.process_start_time == 56_789
+  end
+
+  test "treats pid and process_start_time as nullable", %{dir: dir} do
+    raw = Map.drop(@v1, ["pid", "process_start_time"])
+    path = Path.join(dir, "abc.json")
+    File.write!(path, Jason.encode!(raw))
+
+    assert {:ok, state} = StateFile.parse(path)
+    assert state.pid == nil
+    assert state.process_start_time == nil
   end
 
   test "rejects unsupported schema version", %{dir: dir} do
