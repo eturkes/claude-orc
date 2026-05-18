@@ -1,0 +1,9 @@
+# Python
+__pycache__/
+*.pyc
+
+# Per-session state (future: dashboard observability layer writes here)
+.claude/state/
+
+# Local-only settings overrides (per-machine, not committed)
+.claude/settings.local.json

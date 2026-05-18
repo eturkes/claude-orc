@@ -1,6 +1,27 @@
 {
   "entries": [
     {
+      "id": "2026-05-18-aggregator-tests-share-live-state",
+      "kind": "gotchas",
+      "title": "Aggregator tests run against the live application \u2014 assert membership, not size",
+      "tags": [
+        "test",
+        "aggregator",
+        "supervisor",
+        "application",
+        "gotcha"
+      ],
+      "applies-to": [
+        "test/claude_orc/aggregator_test.exs",
+        "lib/claude_orc/aggregator.ex"
+      ],
+      "importance": "high",
+      "status": "active",
+      "created": "2026-05-18",
+      "supersedes": [],
+      "file": "gotchas/2026-05-18-aggregator-tests-share-live-state.md"
+    },
+    {
       "id": "2026-05-18-file-system-event-atoms-differ-by-backend",
       "kind": "gotchas",
       "title": "Match every `file_system` removal atom \u2014 they vary by backend",
@@ -20,6 +41,26 @@
       "created": "2026-05-18",
       "supersedes": [],
       "file": "gotchas/2026-05-18-file-system-event-atoms-differ-by-backend.md"
+    },
+    {
+      "id": "2026-05-18-templates-sync",
+      "kind": "conventions",
+      "title": "Re-sync `templates/` after any orc baseline change",
+      "tags": [
+        "templates",
+        "bootstrap",
+        "orc-sync",
+        "workflow"
+      ],
+      "applies-to": [
+        "templates/",
+        "lib/mix/tasks/orc.init.ex"
+      ],
+      "importance": "high",
+      "status": "active",
+      "created": "2026-05-18",
+      "supersedes": [],
+      "file": "conventions/2026-05-18-templates-sync.md"
     },
     {
       "id": "2026-05-18-cross-platform-removal-fix",

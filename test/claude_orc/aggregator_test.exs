@@ -45,12 +45,15 @@ defmodule ClaudeOrc.AggregatorTest do
   end
 
   test "snapshot stores updates by project + session" do
+    # Use synthetic project keys to avoid colliding with whatever the running
+    # application already scanned in from the user's projects.toml.
     Aggregator.session_update("/p1", session("s1", "starting"))
     Aggregator.session_update("/p1", session("s2", "idle"))
     Aggregator.session_update("/p2", session("s3", "processing"))
 
     snap = Aggregator.snapshot()
-    assert map_size(snap) == 2
+    assert Map.has_key?(snap, "/p1")
+    assert Map.has_key?(snap, "/p2")
     assert map_size(snap["/p1"]) == 2
     assert snap["/p2"]["s3"].status == "processing"
   end
