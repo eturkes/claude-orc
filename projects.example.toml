@@ -1,0 +1,12 @@
+# claude-orc watched-projects config.
+#
+# Copy to ~/.config/claude-orc/projects.toml (or anywhere — pass
+# `--projects PATH` to `mix orc.status`). Add one [[project]] block per
+# project you want the dashboard to observe.
+
+[[project]]
+path = "/run/host/home/eturkes/Documents/pro/orc"
+
+# [[project]]
+# path = "~/some/other/project"
+# name = "friendly-name"   # defaults to basename(path)
